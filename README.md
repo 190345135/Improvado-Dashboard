@@ -2,7 +2,7 @@
 
 A working recreation of the Improvado **Executive Summary** dashboard built for the TCS take-home challenge. Single-page HTML app, ~9k rows of generated marketing data, interactive filtering across channels / sources / campaigns / date ranges.
 
-**Live demo:** https://ricardo123443.github.io/Improvado-Dashboard/
+**Live demo:** https://190345135.github.io/Improvado-Dashboard/
 
 ## What it does
 
