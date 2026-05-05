@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Improvado — Marketing Insights / Executive Summary</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Sidebar colors sampled from the original screenshot */
+    --sidebar-bg:    #2A2357;
+    --sidebar-deep:  #20124D;
+    --sidebar-hi:    #433C74;
+    --sidebar-text:  #FFFFFF;
+    --sidebar-mute:  #B6A6F2;
+    --accent-pink:   #FF3186;
+
+    --purple-700: #4D38AB;
+    --purple-600: #5E45C7;
+    --purple-500: #7457E0;
+    --purple-300: #B6A6F2;
+    --purple-100: #E9E2FB;
+    --purple-50:  #F4EFFE;
+    --coral:      #E0556C;
+    --teal:       #50B3A2;
+    --sky:        #6FB7E8;
+    --green:      #4FB37A;
+    --gray-text:  #5C5970;
+    --gray-line:  #E8E5F0;
+    --green-up:   #2BA463;
+    --red-down:   #D9434E;
+    --bg:         #F6F4FB;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: #1F1A38; font-size: 13px; }
+
+  .app { display: grid; grid-template-columns: 200px minmax(0, 1fr); min-height: 100vh; align-items: start; }
+
+  .sidebar {
+    background: var(--sidebar-bg);
+    color: var(--sidebar-text); padding: 16px 0 14px;
+    display: flex; flex-direction: column;
+    position: sticky; top: 0;
+    height: 100vh;
+    align-self: start;
+  }
+  .sidebar-nav { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow-y: auto;
+                 scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.15) transparent; }
+  .sidebar-nav::-webkit-scrollbar { width: 4px; }
+  .sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+  .brand { display: flex; align-items: center; gap: 2px; padding: 2px 18px 20px; }
+  .brand-icon { height: 32px; width: 32px; flex-shrink: 0; display: block; }
+  .brand-text { color: #fff; font-size: 19px; font-weight: 500; letter-spacing: -0.4px;
+                font-family: 'Quicksand', 'Inter', -apple-system, sans-serif; line-height: 1; }
+  .nav-section { padding: 6px 22px 4px; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--sidebar-mute); margin-top: 12px; }
+  .nav-section:first-child { margin-top: 0; }
+  .nav-item { padding: 7px 22px; font-size: 12.5px; cursor: pointer; color: rgba(255,255,255,0.82); transition: background 120ms; }
+  .nav-item.sub { padding-left: 36px; font-size: 12px; color: rgba(255,255,255,0.72); }
+  .nav-item.active { background: var(--sidebar-hi); border-left: 3px solid var(--accent-pink); padding-left: 33px; color: #fff; font-weight: 500; }
+  .nav-item:hover:not(.active) { background: rgba(255,255,255,0.05); }
+  .help-card {
+    margin: 14px 12px 14px;
+    background: linear-gradient(160deg, #1A0E3F 0%, #2C1F5C 100%);
+    border-radius: 12px; padding: 16px 14px 14px;
+    font-size: 11.5px; flex-shrink: 0;
+    position: relative; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.04);
+    text-align: center;
+  }
+  .help-card::before {
+    content: ''; position: absolute; top: -40px; right: -40px;
+    width: 100px; height: 100px;
+    background: radial-gradient(circle, rgba(255,49,134,0.18) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .help-card .icon {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-pink) 0%, #FF6BAA 100%);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 12px;
+    box-shadow: 0 6px 14px rgba(255,49,134,0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+    position: relative; z-index: 1;
+  }
+  .help-card .icon svg { display: block; }
+  .help-card .title { font-weight: 600; margin-bottom: 10px; color: #fff;
+                      font-size: 12.5px; position: relative; z-index: 1; }
+  .help-card a {
+    color: rgba(255,255,255,0.62); text-decoration: none;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 4px 0; font-size: 11px;
+    transition: color 140ms, transform 140ms;
+    position: relative; z-index: 1;
+  }
+  .help-card a::before {
+    content: '›'; opacity: 0.4; font-size: 13px;
+    transition: opacity 140ms, transform 140ms;
+  }
+  .help-card a:hover { color: #fff; transform: translateX(2px); }
+  .help-card a:hover::before { opacity: 1; transform: translateX(2px); }
+
+  .main { padding: 18px 22px; min-width: 0; }
+
+  .loading { display: flex; align-items: center; justify-content: center; height: 100vh; color: var(--gray-text); }
+  .loading::after {
+    content: ''; width: 18px; height: 18px; margin-left: 12px;
+    border: 2px solid var(--purple-300); border-top-color: var(--purple-700);
+    border-radius: 50%; animation: spin 800ms linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeInPlain { from { opacity: 0; } to { opacity: 1; } }
+
+  .filterbar { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .filter-btn {
+    background: #fff; border: 1px solid var(--gray-line); border-radius: 8px;
+    padding: 8px 14px; font-size: 12px; min-width: 160px;
+    display: flex; align-items: center; gap: 8px; cursor: pointer;
+    color: #1F1A38; position: relative; user-select: none;
+    transition: border-color 120ms, box-shadow 120ms;
+  }
+  .filter-btn:hover { border-color: var(--purple-300); }
+  .filter-btn.has-selection { border-color: var(--purple-500); color: var(--purple-700); font-weight: 500; }
+  .filter-btn::after { content: "▾"; margin-left: auto; color: var(--purple-500); font-size: 10px; }
+  .filter-btn.open { box-shadow: 0 0 0 3px var(--purple-100); border-color: var(--purple-500); }
+  .filter-btn.open::after { content: "▴"; }
+
+  .filter-panel {
+    position: absolute; top: calc(100% + 4px); left: 0; min-width: 100%;
+    background: #fff; border: 1px solid var(--gray-line); border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(45,30,90,0.08); padding: 6px;
+    display: none; z-index: 100; max-height: 340px; overflow-y: auto;
+  }
+  .filter-btn.open .filter-panel { display: block; }
+  .filter-option {
+    padding: 6px 10px; cursor: pointer; border-radius: 4px;
+    display: flex; align-items: center; gap: 8px; font-size: 12px;
+    white-space: nowrap; font-weight: 400; color: #1F1A38;
+  }
+  .filter-option:hover { background: var(--purple-50); }
+  .filter-option input { margin: 0; accent-color: var(--purple-600); }
+  .filter-actions {
+    display: flex; gap: 6px; padding: 6px 10px 8px; border-top: 1px solid var(--gray-line);
+    margin-top: 4px; font-size: 11px;
+  }
+  .filter-actions a { color: var(--purple-700); text-decoration: none; cursor: pointer; }
+  .filter-actions a:hover { text-decoration: underline; }
+
+  .date-presets {
+    position: absolute; top: calc(100% + 4px); left: 0;
+    background: #fff; border: 1px solid var(--gray-line); border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(45,30,90,0.08); padding: 6px;
+    display: none; z-index: 100; min-width: 200px;
+  }
+  .filter-btn.open .date-presets { display: block; }
+  .date-preset { padding: 8px 12px; cursor: pointer; border-radius: 4px; font-size: 12px; }
+  .date-preset:hover { background: var(--purple-50); }
+  .date-preset.active { background: var(--purple-100); color: var(--purple-700); font-weight: 500; }
+
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; min-height: 22px; }
+  .chip {
+    background: var(--purple-100); color: var(--purple-700);
+    padding: 3px 8px 3px 10px; border-radius: 12px;
+    font-size: 11px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;
+    animation: fadeIn 180ms ease-out;
+  }
+  .chip .x { cursor: pointer; opacity: 0.7; font-size: 13px; line-height: 1; }
+  .chip .x:hover { opacity: 1; }
+  .chip-reset {
+    background: transparent; color: var(--gray-text); padding: 3px 8px;
+    font-size: 11px; cursor: pointer; border: 1px dashed var(--gray-line); border-radius: 12px;
+  }
+  .chip-reset:hover { color: var(--purple-700); border-color: var(--purple-300); }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .left-col, .right-col { display: flex; flex-direction: column; gap: 14px; }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .kpi {
+    background: #fff; border-radius: 12px; padding: 14px 14px 10px;
+    box-shadow: 0 1px 2px rgba(45,30,90,0.04), 0 4px 12px rgba(45,30,90,0.04);
+    border: 1px solid rgba(45,30,90,0.04);
+    min-width: 0; overflow: hidden; position: relative;
+    transition: transform 150ms, box-shadow 150ms;
+    text-align: center;
+    animation: fadeIn 220ms ease-out;
+  }
+  .kpi-menu {
+    position: absolute; top: 10px; right: 12px;
+    color: var(--gray-text); font-size: 14px; line-height: 1;
+    cursor: pointer; opacity: 0.5; letter-spacing: 1px;
+  }
+  .kpi-menu:hover { opacity: 1; }
+  .kpi:hover { transform: translateY(-1px); box-shadow: 0 3px 12px rgba(45,30,90,0.08); }
+  .kpi-label { font-size: 11.5px; color: var(--gray-text); font-weight: 500; }
+  .kpi-value { font-size: 26px; font-weight: 700; margin-top: 4px; color: #1F1A38; line-height: 1.1; }
+  .kpi-delta { font-size: 11px; margin-top: 3px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .kpi-delta.up { color: var(--green-up); }
+  .kpi-delta.down { color: var(--red-down); }
+  .kpi-delta.flat { color: var(--gray-text); }
+  .kpi-spark { height: 38px; margin-top: 6px; }
+
+  .card {
+    background: #fff; border-radius: 12px; padding: 16px 18px;
+    box-shadow: 0 1px 2px rgba(45,30,90,0.04), 0 4px 12px rgba(45,30,90,0.04);
+    border: 1px solid rgba(45,30,90,0.04);
+  }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .card-title { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .card-title .bullet { width: 8px; height: 8px; border-radius: 50%; background: var(--purple-500); }
+  .card-icons { color: var(--gray-text); font-size: 13px; display: flex; gap: 8px; }
+  .card-icons span { cursor: pointer; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; table-layout: fixed; }
+  th { text-align: left; font-weight: 500; color: var(--gray-text); font-size: 9.5px;
+       text-transform: uppercase; letter-spacing: 0.4px; padding: 5px 3px;
+       border-bottom: 1px solid var(--gray-line); }
+  th.num, td.num { text-align: right; }
+  td { padding: 7px 3px; border-bottom: 1px solid var(--gray-line);
+       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr { cursor: pointer; transition: background 140ms ease; animation: fadeInPlain 200ms ease-out; }
+  tbody tr:hover { background: var(--purple-50); }
+  tbody tr.row-active { background: var(--purple-100); }
+  tbody tr.row-active td:first-child { color: var(--purple-700); font-weight: 600; }
+  tbody td { transition: color 140ms ease; }
+  .delta-up { color: var(--green-up); font-size: 10.5px; }
+  .delta-down { color: var(--red-down); font-size: 10.5px; }
+  .delta-flat { color: var(--gray-text); font-size: 10.5px; }
+  .right-col col.col-name { width: 42%; }
+  .right-col col.col-num  { width: 16%; }
+  .right-col col.col-pct  { width: 13%; }
+
+  .empty-state { text-align: center; color: var(--gray-text); padding: 30px 10px; font-size: 12px; }
+
+  .ts-card { padding: 16px 18px; }
+  .ts-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .ts-legend { display: flex; gap: 14px; font-size: 11.5px; color: var(--gray-text); flex-wrap: wrap; }
+  .ts-legend span { display: flex; align-items: center; gap: 5px; cursor: pointer; user-select: none;
+                    padding: 2px 4px; border-radius: 4px; transition: background 100ms; }
+  .ts-legend span:hover { background: var(--purple-50); }
+  .ts-legend span.muted { opacity: 0.35; }
+  .ts-legend .dot { width: 10px; height: 3px; display: inline-block; border-radius: 2px; }
+  .ts-canvas { height: 380px; position: relative; }
+</style>
+</head>
+<body>
+<div class="loading" id="loading">Loading dashboard</div>
+
+<div class="app" id="app" style="display:none;">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="brand-icon" src="logo2.png" alt="">
+      <span class="brand-text">provado</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">Marketing Insights</div>
+      <div class="nav-item">Cross Channel</div>
+      <div class="nav-item active sub">Executive Summary</div>
+      <div class="nav-item sub">Channel Performance</div>
+      <div class="nav-item sub">Channel Segments &amp; Trends</div>
+
+      <div class="nav-item">Paid Ads + Google Analytics</div>
+      <div class="nav-item">Paid Search</div>
+      <div class="nav-item">Paid Social</div>
+      <div class="nav-item">Search Engine Opt</div>
+      <div class="nav-item">Organic Social</div>
+      <div class="nav-item">Programmatic</div>
+      <div class="nav-item">eCommerce</div>
+    </nav>
+
+    <div class="help-card">
+      <div class="icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+      <div class="title">Need Help?</div>
+      <a href="#">Contact Improvado</a>
+      <a href="#">Data Source Dictionary</a>
+      <a href="#">MCDM Dictionary</a>
+      <a href="#">ImprovadoIT Tour</a>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <div class="filterbar" id="filterbar"></div>
+    <div class="chips" id="chips"></div>
+
+    <div class="grid">
+      <div class="left-col">
+        <div class="kpi-row" id="kpi-row-1"></div>
+        <div class="kpi-row" id="kpi-row-2"></div>
+
+        <div class="card ts-card">
+          <div class="ts-header">
+            <div class="ts-legend" id="ts-legend">
+              <span data-channel="Programmatic"><span class="dot" style="background:var(--purple-500)"></span> Programmatic</span>
+              <span data-channel="Paid Search"><span class="dot" style="background:var(--coral)"></span> Paid Search</span>
+              <span data-channel="Paid Social"><span class="dot" style="background:var(--sky)"></span> Paid Social</span>
+              <span data-channel="Organic"><span class="dot" style="background:var(--teal)"></span> Organic</span>
+            </div>
+            <div class="card-icons"><span title="Sort">↑</span><span title="Expand">⬓</span><span title="More">⋮</span></div>
+          </div>
+          <div class="ts-canvas"><canvas id="timeseries"></canvas></div>
+        </div>
+      </div>
+
+      <div class="right-col">
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="bullet"></span> Channel Performance</div>
+            <div class="card-icons"><span>↑</span><span>⬓</span><span>⋮</span></div>
+          </div>
+          <table id="tbl-channel">
+            <colgroup><col class="col-name"><col class="col-num"><col class="col-pct"><col class="col-num"><col class="col-pct"></colgroup>
+            <thead><tr><th>Channel</th><th class="num">Imp.</th><th class="num">%</th><th class="num">CTR</th><th class="num">%</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="bullet"></span> Data Source Performance</div>
+            <div class="card-icons"><span>↑</span><span>⬓</span><span>⋮</span></div>
+          </div>
+          <table id="tbl-source">
+            <colgroup><col class="col-name"><col class="col-num"><col class="col-pct"><col class="col-num"><col class="col-pct"></colgroup>
+            <thead><tr><th>Source</th><th class="num">Imp.</th><th class="num">%</th><th class="num">CTR</th><th class="num">%</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="bullet"></span> Campaign Performance</div>
+            <div class="card-icons"><span>↑</span><span>⬓</span><span>⋮</span></div>
+          </div>
+          <table id="tbl-campaign">
+            <colgroup><col style="width:50%"><col style="width:18%"><col style="width:18%"><col style="width:14%"></colgroup>
+            <thead><tr><th>Campaign</th><th class="num">Imp.</th><th class="num">Conv. Rate</th><th class="num">%</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// Improvado Executive Summary — interactive prototype.
+// Loads data.csv once, then everything is filtered and aggregated client-side.
+// Filter state lives in the `filters` object below; touching it triggers applyAll().
+
+const CHANNEL_COLORS = {
+  'Programmatic': '#7457E0',
+  'Paid Search':  '#E0556C',
+  'Paid Social':  '#6FB7E8',
+  'Organic':      '#50B3A2',
+};
+const CHANNEL_ORDER = ['Programmatic', 'Paid Search', 'Paid Social', 'Organic'];
+
+let allRows = [];
+let charts = {};
+let mutedChannels = new Set();   // legend toggles — visual only, doesn't filter data
+
+const filters = {
+  channels:  new Set(),
+  sources:   new Set(),
+  campaigns: new Set(),
+  dateStart: null,
+  dateEnd:   null,
+  preset:    'all',
+};
+
+async function loadCSV() {
+  const text = await fetch('data.csv').then(r => r.text());
+  const lines = text.trim().split(/\r?\n/);
+  const headers = lines[0].split(',');
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const parts = lines[i].split(',');
+    const r = {};
+    for (let j = 0; j < headers.length; j++) r[headers[j]] = parts[j];
+    r.impressions = +r.impressions;
+    r.clicks      = +r.clicks;
+    r.spend       = +r.spend;
+    r.conversions = +r.conversions;
+    r.video_views = +r.video_views;
+    rows.push(r);
+  }
+  return rows;
+}
+
+const fmtMoney = (v) => {
+  const a = Math.abs(v);
+  if (a >= 1e9) return '$' + (v/1e9).toFixed(1) + 'B';
+  if (a >= 1e6) return '$' + (v/1e6).toFixed(1) + 'M';
+  if (a >= 1e3) return '$' + (v/1e3).toFixed(0) + 'K';
+  return '$' + v.toFixed(2);
+};
+const fmtNum = (v) => {
+  const a = Math.abs(v);
+  if (a >= 1e9) return (v/1e9).toFixed(1) + 'B';
+  if (a >= 1e6) return (v/1e6).toFixed(1) + 'M';
+  if (a >= 1e3) return (v/1e3).toFixed(1) + 'K';
+  return v.toLocaleString();
+};
+const fmtPct = (v) => (v*100).toFixed(1) + '%';
+const fmtDeltaPct = (v) => {
+  const cls = Math.abs(v) < 0.0005 ? 'flat' : (v > 0 ? 'up' : 'down');
+  const sign = cls === 'flat' ? '–' : (v > 0 ? '▲' : '▼');
+  return `<span class="delta-${cls}">${sign} ${(Math.abs(v)*100).toFixed(2)}%</span>`;
+};
+
+function sumMetrics(rows) {
+  const m = { impressions: 0, clicks: 0, spend: 0, conversions: 0, video_views: 0 };
+  for (const r of rows) {
+    m.impressions += r.impressions;
+    m.clicks      += r.clicks;
+    m.spend       += r.spend;
+    m.conversions += r.conversions;
+    m.video_views += r.video_views;
+  }
+  return m;
+}
+function derive(m) {
+  return {
+    ...m,
+    ctr:       m.impressions ? m.clicks / m.impressions : 0,
+    cpc:       m.clicks      ? m.spend / m.clicks : 0,
+    cpm:       m.impressions ? m.spend / m.impressions * 1000 : 0,
+    conv_rate: m.clicks      ? m.conversions / m.clicks : 0,
+  };
+}
+
+function applyFilters(rows) {
+  return rows.filter(r => {
+    if (filters.channels.size  && !filters.channels.has(r.channel))   return false;
+    if (filters.sources.size   && !filters.sources.has(r.source))     return false;
+    if (filters.campaigns.size && !filters.campaigns.has(r.campaign)) return false;
+    if (filters.dateStart && r.date < filters.dateStart) return false;
+    if (filters.dateEnd   && r.date > filters.dateEnd)   return false;
+    return true;
+  });
+}
+
+// "Prior period" comparison.
+// We only have one year of data, so a literal year-over-year comparison would always be empty.
+// Instead we split the visible window: the *last* N days vs the N days just before that, where
+// N is min(28, half the window). This always gives a meaningful delta for any preset.
+// Returns { current, previous } row arrays already filtered by the dimension selectors.
+function getComparisonWindows(rows) {
+  const start = new Date(filters.dateStart);
+  const end   = new Date(filters.dateEnd);
+  const totalDays = Math.round((end - start) / 86400000) + 1;
+  const N = Math.min(28, Math.floor(totalDays / 2));
+
+  const curStart = new Date(end); curStart.setDate(curStart.getDate() - (N - 1));
+  const prevEnd  = new Date(curStart); prevEnd.setDate(prevEnd.getDate() - 1);
+  const prevStart = new Date(prevEnd); prevStart.setDate(prevStart.getDate() - (N - 1));
+
+  const cs = curStart.toISOString().slice(0, 10);
+  const ce = end.toISOString().slice(0, 10);
+  const ps = prevStart.toISOString().slice(0, 10);
+  const pe = prevEnd.toISOString().slice(0, 10);
+
+  const dimsMatch = (r) => {
+    if (filters.channels.size  && !filters.channels.has(r.channel))   return false;
+    if (filters.sources.size   && !filters.sources.has(r.source))     return false;
+    if (filters.campaigns.size && !filters.campaigns.has(r.campaign)) return false;
+    return true;
+  };
+
+  return {
+    current:  rows.filter(r => dimsMatch(r) && r.date >= cs && r.date <= ce),
+    previous: rows.filter(r => dimsMatch(r) && r.date >= ps && r.date <= pe),
+    label: `last ${N}d vs prior ${N}d`,
+  };
+}
+
+const KPI_DEFS = [
+  { key: 'spend',       label: 'Spend',           fmt: fmtMoney, deltaPct: false, color: '#7457E0' },
+  { key: 'cpm',         label: 'CPM',             fmt: fmtMoney, deltaPct: false, color: '#7457E0' },
+  { key: 'ctr',         label: 'CTR',             fmt: fmtPct,   deltaPct: true,  color: '#7457E0' },
+  { key: 'cpc',         label: 'CPC',             fmt: fmtMoney, deltaPct: false, color: '#7457E0' },
+  { key: 'video_views', label: 'Video Views',     fmt: fmtNum,   deltaPct: false, color: '#7457E0' },
+  { key: 'impressions', label: 'Impressions',     fmt: fmtNum,   deltaPct: false, color: '#7457E0' },
+  { key: 'conversions', label: 'Conversions',     fmt: fmtNum,   deltaPct: false, color: '#7457E0' },
+  { key: 'conv_rate',   label: 'Conversion Rate', fmt: fmtPct,   deltaPct: true,  color: '#7457E0' },
+];
+
+// Daily buckets across the visible window for sparklines.
+// We want them jagged (lots of high-frequency wiggles) so they read as raw daily data,
+// not a smoothed trend line.
+function weeklyBuckets(rows, key) {
+  if (!rows.length) return [];
+  const sorted = [...rows].sort((a,b) => a.date < b.date ? -1 : 1);
+  const minD = new Date(sorted[0].date);
+  const maxD = new Date(sorted[sorted.length-1].date);
+  const totalDays = Math.round((maxD - minD) / 86400000) + 1;
+  // Cap at 80 buckets so very long windows don't get unreadably noisy
+  const buckets = Math.min(80, Math.max(20, totalDays));
+  const dayPerBucket = Math.max(1, totalDays / buckets);
+
+  const agg = Array.from({length: buckets}, () => ({ imp:0, clicks:0, spend:0, conv:0, vv:0 }));
+  for (const r of rows) {
+    const d = new Date(r.date);
+    const idx = Math.min(buckets - 1, Math.floor((d - minD) / 86400000 / dayPerBucket));
+    agg[idx].imp    += r.impressions;
+    agg[idx].clicks += r.clicks;
+    agg[idx].spend  += r.spend;
+    agg[idx].conv   += r.conversions;
+    agg[idx].vv     += r.video_views;
+  }
+  return agg.map(b => {
+    if (key === 'ctr')         return b.imp    ? b.clicks / b.imp : 0;
+    if (key === 'cpc')         return b.clicks ? b.spend / b.clicks : 0;
+    if (key === 'cpm')         return b.imp    ? b.spend / b.imp * 1000 : 0;
+    if (key === 'conv_rate')   return b.clicks ? b.conv / b.clicks : 0;
+    if (key === 'video_views') return b.vv;
+    if (key === 'impressions') return b.imp;
+    if (key === 'spend')       return b.spend;
+    if (key === 'conversions') return b.conv;
+    return 0;
+  });
+}
+
+function renderKpis(allFiltered, comparison) {
+  // KPI value is "current value across the entire filtered window" (full-period total),
+  // while the delta is computed from the smaller "current vs previous" comparison windows.
+  const fullTotals = derive(sumMetrics(allFiltered));
+  const cur = derive(sumMetrics(comparison.current));
+  const prv = derive(sumMetrics(comparison.previous));
+
+  const html1 = [], html2 = [];
+  for (const def of KPI_DEFS) {
+    const value = fullTotals[def.key];
+    const curValue = cur[def.key];
+    const prevValue = prv[def.key];
+    let delta = 0, deltaPct = 0;
+    if (prevValue) { delta = curValue - prevValue; deltaPct = delta / prevValue; }
+    const cls = Math.abs(deltaPct) < 0.0005 ? 'flat' : (deltaPct > 0 ? 'up' : 'down');
+    const sign = cls === 'flat' ? '–' : (deltaPct > 0 ? '▲' : '▼');
+    const deltaText = def.deltaPct
+      ? `${(Math.abs(delta)*100).toFixed(2)}%`
+      : (def.fmt === fmtMoney ? fmtMoney(Math.abs(delta)) : fmtNum(Math.abs(delta)));
+
+    const id = 'spark-' + def.key;
+    const card = `
+      <div class="kpi" data-kpi="${def.key}">
+        <div class="kpi-menu" title="More">⋮</div>
+        <div class="kpi-label">${def.label}</div>
+        <div class="kpi-value">${def.fmt(value)}</div>
+        <div class="kpi-delta ${cls}" title="${comparison.label}">${sign} ${deltaText}</div>
+        <div class="kpi-spark"><canvas id="${id}"></canvas></div>
+      </div>`;
+    if (KPI_DEFS.indexOf(def) < 4) html1.push(card); else html2.push(card);
+  }
+  document.getElementById('kpi-row-1').innerHTML = html1.join('');
+  document.getElementById('kpi-row-2').innerHTML = html2.join('');
+
+  // sparklines need one more frame so the canvas elements exist in the DOM
+  requestAnimationFrame(() => {
+    for (const def of KPI_DEFS) {
+      const data = weeklyBuckets(allFiltered, def.key);
+      drawSparkline('spark-' + def.key, data, def.color);
+    }
+  });
+}
+
+function drawSparkline(id, data, color) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  if (charts.sparks && charts.sparks[id]) charts.sparks[id].destroy();
+  charts.sparks = charts.sparks || {};
+  charts.sparks[id] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: data.map((_, i) => i),
+      datasets: [{
+        data, borderColor: color, backgroundColor: color + '38',
+        fill: true, tension: 0.2, pointRadius: 0, borderWidth: 1.6,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      plugins: { legend: { display: false }, tooltip: { enabled: false }},
+      scales: { x: { display: false }, y: { display: false }},
+    }
+  });
+}
+
+function aggregateBy(rows, dim) {
+  const map = new Map();
+  for (const r of rows) {
+    const k = r[dim];
+    let m = map.get(k);
+    if (!m) { m = { impressions: 0, clicks: 0, spend: 0, conversions: 0, video_views: 0 }; map.set(k, m); }
+    m.impressions += r.impressions;
+    m.clicks      += r.clicks;
+    m.spend       += r.spend;
+    m.conversions += r.conversions;
+    m.video_views += r.video_views;
+  }
+  return map;
+}
+
+function renderTable(tbody, dim, primaryMetric, secondaryKey, secondaryFmt, allFiltered, comparison, activeFilterSet, topN = null) {
+  // Table values are full-period totals, deltas use the comparison windows
+  const cur = aggregateBy(allFiltered, dim);
+  const compCur = aggregateBy(comparison.current, dim);
+  const compPrv = aggregateBy(comparison.previous, dim);
+  let entries = Array.from(cur.entries()).map(([name, m]) => {
+    const d = derive(m);
+    const compCurM = compCur.get(name);
+    const compPrvM = compPrv.get(name);
+    const compCurD = compCurM ? derive(compCurM) : null;
+    const compPrvD = compPrvM ? derive(compPrvM) : null;
+    return {
+      name,
+      primary: m[primaryMetric],
+      primaryDeltaPct: compCurM && compPrvM && compPrvM[primaryMetric]
+        ? (compCurM[primaryMetric] - compPrvM[primaryMetric]) / compPrvM[primaryMetric] : 0,
+      secondary: d[secondaryKey],
+      secondaryDeltaPct: compCurD && compPrvD && compPrvD[secondaryKey]
+        ? (compCurD[secondaryKey] - compPrvD[secondaryKey]) / compPrvD[secondaryKey] : 0,
+    };
+  });
+  entries.sort((a, b) => b.primary - a.primary);
+  if (topN) entries = entries.slice(0, topN);
+
+  if (!entries.length) {
+    tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No data for current filter</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = entries.map(e => {
+    const active = activeFilterSet && activeFilterSet.has(e.name) ? 'row-active' : '';
+    return `
+      <tr data-name="${e.name.replace(/"/g, '&quot;')}" class="${active}">
+        <td title="${e.name.replace(/"/g, '&quot;')}">${e.name}</td>
+        <td class="num">${fmtNum(e.primary)}</td>
+        <td class="num">${fmtDeltaPct(e.primaryDeltaPct)}</td>
+        <td class="num">${secondaryFmt(e.secondary)}</td>
+        <td class="num">${fmtDeltaPct(e.secondaryDeltaPct)}</td>
+      </tr>`;
+  }).join('');
+}
+
+function renderCampaignTable(tbody, allFiltered, comparison) {
+  const cur = aggregateBy(allFiltered, 'campaign');
+  const compCur = aggregateBy(comparison.current, 'campaign');
+  const compPrv = aggregateBy(comparison.previous, 'campaign');
+  let entries = Array.from(cur.entries()).map(([name, m]) => {
+    const d = derive(m);
+    const compCurM = compCur.get(name);
+    const compPrvM = compPrv.get(name);
+    const compCurD = compCurM ? derive(compCurM) : null;
+    const compPrvD = compPrvM ? derive(compPrvM) : null;
+    return {
+      name,
+      primary: m.impressions,
+      conv_rate: d.conv_rate,
+      conv_delta: compCurD && compPrvD && compPrvD.conv_rate
+        ? (compCurD.conv_rate - compPrvD.conv_rate) / compPrvD.conv_rate : 0,
+    };
+  });
+  entries.sort((a, b) => b.primary - a.primary);
+  entries = entries.slice(0, 8);
+
+  if (!entries.length) {
+    tbody.innerHTML = `<tr><td colspan="4" class="empty-state">No data for current filter</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = entries.map(e => {
+    const active = filters.campaigns.has(e.name) ? 'row-active' : '';
+    return `
+      <tr data-name="${e.name.replace(/"/g, '&quot;')}" class="${active}">
+        <td title="${e.name.replace(/"/g, '&quot;')}">${e.name}</td>
+        <td class="num">${fmtNum(e.primary)}</td>
+        <td class="num">${fmtPct(e.conv_rate)}</td>
+        <td class="num">${fmtDeltaPct(e.conv_delta)}</td>
+      </tr>`;
+  }).join('');
+}
+
+function renderTimeSeries(filtered) {
+  // Aggregate by ISO-week so the chart has the same high-frequency feel as the
+  // original screenshot. Monthly aggregation hides too much movement.
+  const MS_DAY = 86400000;
+  const byWeek = new Map();   // weekKey -> {channel: spend}
+  const weekDates = new Map(); // weekKey -> Date (Monday)
+  for (const r of filtered) {
+    const d = new Date(r.date);
+    const monday = new Date(d);
+    monday.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    const key = monday.toISOString().slice(0, 10);
+    if (!byWeek.has(key)) { byWeek.set(key, {}); weekDates.set(key, monday); }
+    const m = byWeek.get(key);
+    m[r.channel] = (m[r.channel] || 0) + r.spend;
+  }
+  const weeks = [...byWeek.keys()].sort();
+  const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  // Only label the first week of each month so the X-axis stays readable.
+  // Skip labels for weeks whose Monday falls before the filter range — happens at
+  // year boundaries when ISO weeks span Dec/Jan and would print a stray "Dec 24" tick.
+  const filterStart = filters.dateStart ? new Date(filters.dateStart) : null;
+  // Long ranges (full year) only label every-other month — Feb, Apr, Jun, Aug, Oct, Dec — to match
+  // the screenshot. Shorter ranges label every visible month.
+  const everyOther = weeks.length > 30;
+  let lastMonth = -1;
+  const labels = weeks.map(k => {
+    const d = weekDates.get(k);
+    if (d.getMonth() !== lastMonth) {
+      lastMonth = d.getMonth();
+      if (everyOther && d.getMonth() % 2 === 0) return '';
+      if (filterStart && d < filterStart) return '';
+      return `${MONTH_NAMES[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
+    }
+    return '';
+  });
+  const months = weeks; // local alias to avoid renaming everything below
+
+  const datasets = CHANNEL_ORDER.map(ch => ({
+    label: ch,
+    data: months.map(m => byWeek.get(m)[ch] || 0),
+    borderColor: CHANNEL_COLORS[ch],
+    backgroundColor: 'transparent',
+    // Slight curve smoothing — keeps the natural week-to-week noise but takes the edge off
+    // the razor-straight zigzag look.
+    tension: 0.28, borderWidth: 2, pointRadius: 0,
+    pointHoverRadius: 5,
+    pointHoverBackgroundColor: '#fff',
+    pointHoverBorderColor: CHANNEL_COLORS[ch],
+    pointHoverBorderWidth: 2.5,
+    borderJoinStyle: 'round', borderCapStyle: 'round',
+    hidden: mutedChannels.has(ch),
+  }));
+
+  // Vertical crosshair on hover — draws a faint dashed line from the active point down to the x-axis.
+  // Lives inline so we don't have to register it globally; sparkline charts won't pick it up.
+  const crosshairPlugin = {
+    id: 'crosshair',
+    afterDatasetsDraw(chart) {
+      const active = chart.tooltip && chart.tooltip._active;
+      if (!active || !active.length) return;
+      const x = active[0].element.x;
+      const { top, bottom } = chart.scales.y;
+      const ctx = chart.ctx;
+      ctx.save();
+      ctx.beginPath();
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(116,87,224,0.35)';
+      ctx.moveTo(x, top);
+      ctx.lineTo(x, bottom);
+      ctx.stroke();
+      ctx.restore();
+    }
+  };
+
+  if (charts.timeseries) {
+    charts.timeseries._weeks = weeks;
+    charts.timeseries.data.labels = labels;
+    charts.timeseries.data.datasets = datasets;
+    charts.timeseries.update();
+    return;
+  }
+
+  const ts = new Chart(document.getElementById('timeseries'), {
+    type: 'line',
+    data: { labels, datasets },
+    plugins: [crosshairPlugin],
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      layout: { padding: { top: 8, right: 8, bottom: 0, left: 0 } },
+      animation: { duration: 280, easing: 'easeOutQuart' },
+      animations: {
+        y: { duration: 280, easing: 'easeOutQuart' },
+        x: { duration: 0 },
+      },
+      transitions: { active: { animation: { duration: 0 } } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          mode: 'index', intersect: false,
+          backgroundColor: 'rgba(31,26,56,0.96)',
+          titleColor: '#fff', bodyColor: 'rgba(255,255,255,0.92)',
+          titleFont: { size: 11, weight: '600' },
+          bodyFont: { size: 11.5 },
+          borderColor: 'rgba(116,87,224,0.4)', borderWidth: 1,
+          padding: { top: 10, bottom: 10, left: 12, right: 12 },
+          cornerRadius: 8, displayColors: true, boxPadding: 6,
+          boxWidth: 8, boxHeight: 8, usePointStyle: true,
+          caretSize: 6,
+          callbacks: {
+            title: (ctxs) => {
+              const wks = ctxs[0].chart._weeks;
+              const wk = wks && wks[ctxs[0].dataIndex];
+              if (!wk) return '';
+              const d = new Date(wk);
+              return `Week of ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]} ${d.getDate()}`;
+            },
+            label: (ctx) => `  ${ctx.dataset.label}: ${fmtMoney(ctx.parsed.y)}`,
+            labelPointStyle: () => ({ pointStyle: 'circle', rotation: 0 }),
+          }
+        }
+      },
+      interaction: { mode: 'index', intersect: false },
+      scales: {
+        x: {
+          grid: { display: false },
+          border: { display: false },
+          ticks: { color: '#7A7395', font: { size: 11 },
+                   autoSkip: false, maxRotation: 0, padding: 6 }
+        },
+        y: {
+          grid: { color: '#EFEBF8', drawTicks: false, lineWidth: 1 },
+          border: { display: false },
+          ticks: { color: '#7A7395', font: { size: 11 }, padding: 10,
+                   callback: (v) => {
+                     // Y-axis in the screenshot reads "12.5M / 10M / 7.5M / 5M / 2.5M / 0" — no $ prefix.
+                     const a = Math.abs(v);
+                     if (a >= 1e6) { const m = v/1e6; return (m % 1 === 0 ? m.toFixed(0) : m.toFixed(1)) + 'M'; }
+                     if (a >= 1e3) { const k = v/1e3; return (k % 1 === 0 ? k.toFixed(0) : k.toFixed(1)) + 'K'; }
+                     return v;
+                   } }
+        }
+      },
+    }
+  });
+  ts._weeks = weeks;
+  charts.timeseries = ts;
+}
+
+function renderChips() {
+  const c = document.getElementById('chips');
+  const items = [];
+  for (const v of filters.channels)  items.push({ kind: 'channels', value: v });
+  for (const v of filters.sources)   items.push({ kind: 'sources', value: v });
+  for (const v of filters.campaigns) items.push({ kind: 'campaigns', value: v });
+
+  let html = items.map(it =>
+    `<span class="chip" data-kind="${it.kind}" data-value="${it.value.replace(/"/g, '&quot;')}">${it.value} <span class="x">×</span></span>`
+  ).join('');
+
+  if (filters.preset !== 'all') {
+    const labels = { q1: 'Q1 2025', q2: 'Q2 2025', q3: 'Q3 2025', q4: 'Q4 2025', last30: 'Last 30 days' };
+    html += `<span class="chip" data-kind="preset">${labels[filters.preset]} <span class="x">×</span></span>`;
+  }
+
+  if (items.length || filters.preset !== 'all') {
+    html += `<span class="chip-reset" id="chip-reset">Reset all filters</span>`;
+  }
+  c.innerHTML = html;
+
+  c.querySelectorAll('.chip[data-kind]').forEach(el => {
+    el.querySelector('.x').addEventListener('click', () => {
+      const kind = el.dataset.kind;
+      const value = el.dataset.value;
+      if (kind === 'preset') {
+        filters.preset = 'all';
+        filters.dateStart = '2025-01-01';
+        filters.dateEnd = '2025-12-31';
+      } else {
+        filters[kind].delete(value);
+      }
+      syncAllFilterButtons();
+      applyAll();
+    });
+  });
+  const reset = document.getElementById('chip-reset');
+  if (reset) reset.addEventListener('click', () => {
+    filters.channels.clear(); filters.sources.clear(); filters.campaigns.clear();
+    filters.preset = 'all'; filters.dateStart = '2025-01-01'; filters.dateEnd = '2025-12-31';
+    syncAllFilterButtons();
+    applyAll();
+  });
+}
+
+// Refresh all filter button labels and checkbox states from the current filter state.
+// Needed whenever filters are modified outside the dropdowns (chip removal, reset, cross-filter).
+function syncAllFilterButtons() {
+  const buttons = document.querySelectorAll('.filter-btn');
+  buttons.forEach(btn => {
+    if (btn._syncCheckboxes) btn._syncCheckboxes();
+    if (btn._syncDate) btn._syncDate();
+  });
+}
+
+function buildMultiSelect(buttonEl, label, dim) {
+  const stateKey = dim === 'channel' ? 'channels' : (dim === 'source' ? 'sources' : 'campaigns');
+  const values = [...new Set(allRows.map(r => r[dim]))].sort();
+  const labelEl = buttonEl.querySelector('.label');
+  const updateLabel = () => {
+    const sel = filters[stateKey];
+    if (sel.size === 0) { labelEl.textContent = `All ${label}s`; buttonEl.classList.remove('has-selection'); }
+    else if (sel.size === 1) { labelEl.textContent = [...sel][0]; buttonEl.classList.add('has-selection'); }
+    else { labelEl.textContent = `${sel.size} ${label}s selected`; buttonEl.classList.add('has-selection'); }
+  };
+
+  const options = values.map(v =>
+    `<label class="filter-option"><input type="checkbox" value="${v.replace(/"/g, '&quot;')}"> ${v}</label>`
+  ).join('');
+  const panel = document.createElement('div');
+  panel.className = 'filter-panel';
+  panel.innerHTML = options + `
+    <div class="filter-actions">
+      <a data-act="all">Select all</a>
+      <a data-act="clear">Clear</a>
+    </div>`;
+  buttonEl.appendChild(panel);
+
+  panel.querySelectorAll('input[type=checkbox]').forEach(cb => {
+    cb.addEventListener('change', (e) => {
+      e.stopPropagation();
+      if (cb.checked) filters[stateKey].add(cb.value); else filters[stateKey].delete(cb.value);
+      updateLabel();
+      applyAll();
+    });
+  });
+  panel.querySelector('[data-act=all]').addEventListener('click', (e) => {
+    e.stopPropagation();
+    filters[stateKey].clear();
+    values.forEach(v => filters[stateKey].add(v));
+    panel.querySelectorAll('input[type=checkbox]').forEach(cb => cb.checked = true);
+    updateLabel();
+    applyAll();
+  });
+  panel.querySelector('[data-act=clear]').addEventListener('click', (e) => {
+    e.stopPropagation();
+    filters[stateKey].clear();
+    panel.querySelectorAll('input[type=checkbox]').forEach(cb => cb.checked = false);
+    updateLabel();
+    applyAll();
+  });
+
+  // exposed so cross-filtering (clicking table rows) can sync the checkbox state
+  buttonEl._syncCheckboxes = () => {
+    const sel = filters[stateKey];
+    panel.querySelectorAll('input[type=checkbox]').forEach(cb => { cb.checked = sel.has(cb.value); });
+    updateLabel();
+  };
+  buttonEl._syncCheckboxes();
+}
+
+function buildDateFilter(buttonEl) {
+  const presets = [
+    { id: 'all',    label: 'All Year (Jan–Dec 2025)', start: '2025-01-01', end: '2025-12-31' },
+    { id: 'q1',     label: 'Q1 2025 (Jan–Mar)',       start: '2025-01-01', end: '2025-03-31' },
+    { id: 'q2',     label: 'Q2 2025 (Apr–Jun)',       start: '2025-04-01', end: '2025-06-30' },
+    { id: 'q3',     label: 'Q3 2025 (Jul–Sep)',       start: '2025-07-01', end: '2025-09-30' },
+    { id: 'q4',     label: 'Q4 2025 (Oct–Dec)',       start: '2025-10-01', end: '2025-12-31' },
+    { id: 'last30', label: 'Last 30 days',            start: '2025-12-02', end: '2025-12-31' },
+  ];
+  const labelEl = buttonEl.querySelector('.label');
+  const updateLabel = () => {
+    const p = presets.find(x => x.id === filters.preset);
+    labelEl.textContent = p ? p.label : 'Custom';
+    buttonEl.classList.toggle('has-selection', filters.preset !== 'all');
+  };
+  const panel = document.createElement('div');
+  panel.className = 'date-presets';
+  panel.innerHTML = presets.map(p =>
+    `<div class="date-preset ${p.id===filters.preset?'active':''}" data-id="${p.id}">${p.label}</div>`
+  ).join('');
+  buttonEl.appendChild(panel);
+
+  panel.querySelectorAll('.date-preset').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const p = presets.find(x => x.id === el.dataset.id);
+      filters.preset = p.id;
+      filters.dateStart = p.start;
+      filters.dateEnd = p.end;
+      panel.querySelectorAll('.date-preset').forEach(x => x.classList.toggle('active', x.dataset.id === p.id));
+      updateLabel();
+      buttonEl.classList.remove('open');
+      applyAll();
+    });
+  });
+
+  buttonEl._syncDate = () => {
+    panel.querySelectorAll('.date-preset').forEach(x => x.classList.toggle('active', x.dataset.id === filters.preset));
+    updateLabel();
+  };
+
+  updateLabel();
+}
+
+function buildFilterBar() {
+  const bar = document.getElementById('filterbar');
+  bar.innerHTML = '';
+
+  // Each button has a dedicated <span class="label"> we update — keeps the SVG icon
+  // separate from the label text so updates don't clobber the icon.
+  const makeBtn = (label, iconSvg = '') => {
+    const b = document.createElement('div');
+    b.className = 'filter-btn';
+    b.innerHTML = (iconSvg || '') + `<span class="label">${label}</span>`;
+    bar.appendChild(b);
+    return b;
+  };
+
+  const calendarSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;vertical-align:-2px;flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`;
+  // Small filled circle prefix matching the Looker-style filter indicator in the screenshot.
+  const dotSvg = `<svg width="14" height="14" viewBox="0 0 24 24" style="margin-right:7px;flex-shrink:0"><circle cx="12" cy="12" r="9" fill="#E0DAF1"/><circle cx="12" cy="12" r="3.2" fill="#7457E0"/></svg>`;
+
+  const sourceBtn   = makeBtn('All Sources', dotSvg);
+  const channelBtn  = makeBtn('All Channels', dotSvg);
+  const campaignBtn = makeBtn('All Campaigns', dotSvg);
+  const dateBtn     = makeBtn('All Year (Jan–Dec 2025)', calendarSvg);
+  dateBtn.style.minWidth = '230px';
+
+  buildMultiSelect(sourceBtn,   'Source',   'source');
+  buildMultiSelect(channelBtn,  'Channel',  'channel');
+  buildMultiSelect(campaignBtn, 'Campaign', 'campaign');
+  buildDateFilter(dateBtn);
+
+  // Only one panel open at a time; clicks inside panels shouldn't toggle the button.
+  [sourceBtn, channelBtn, campaignBtn, dateBtn].forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      if (e.target.closest('.filter-panel') || e.target.closest('.date-presets')) return;
+      const wasOpen = btn.classList.contains('open');
+      [sourceBtn, channelBtn, campaignBtn, dateBtn].forEach(b => b.classList.remove('open'));
+      if (!wasOpen) {
+        btn.classList.add('open');
+        if (btn._syncCheckboxes) btn._syncCheckboxes();
+      }
+    });
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.filter-btn')) {
+      [sourceBtn, channelBtn, campaignBtn, dateBtn].forEach(b => b.classList.remove('open'));
+    }
+  });
+}
+
+// Click any row in the right-side tables to toggle that value as a filter.
+function wireTableCrossFilter() {
+  document.querySelectorAll('#tbl-channel tbody, #tbl-source tbody, #tbl-campaign tbody').forEach(tbody => {
+    tbody.addEventListener('click', (e) => {
+      const tr = e.target.closest('tr[data-name]');
+      if (!tr) return;
+      const name = tr.dataset.name;
+      const tableId = tbody.parentElement.id;
+      const dim = tableId === 'tbl-channel' ? 'channels'
+                : tableId === 'tbl-source'  ? 'sources'
+                : 'campaigns';
+      if (filters[dim].has(name)) filters[dim].delete(name);
+      else filters[dim].add(name);
+      syncAllFilterButtons();
+      applyAll();
+    });
+  });
+}
+
+// Click a legend label to hide/show that channel in the time series.
+// Visual only — doesn't filter the underlying data, just hides the line.
+function wireLegend() {
+  document.querySelectorAll('#ts-legend span[data-channel]').forEach(el => {
+    el.addEventListener('click', () => {
+      const ch = el.dataset.channel;
+      if (mutedChannels.has(ch)) mutedChannels.delete(ch);
+      else mutedChannels.add(ch);
+      el.classList.toggle('muted');
+      const filtered = applyFilters(allRows);
+      renderTimeSeries(filtered);
+    });
+  });
+}
+
+function applyAll() {
+  const filtered = applyFilters(allRows);
+  const comparison = getComparisonWindows(allRows);
+
+  renderKpis(filtered, comparison);
+  renderTable(document.querySelector('#tbl-channel tbody'), 'channel', 'impressions', 'ctr', fmtPct, filtered, comparison, filters.channels);
+  renderTable(document.querySelector('#tbl-source tbody'),  'source',  'impressions', 'ctr', fmtPct, filtered, comparison, filters.sources, 8);
+  renderCampaignTable(document.querySelector('#tbl-campaign tbody'), filtered, comparison);
+  renderTimeSeries(filtered);
+  renderChips();
+}
+
+(async () => {
+  allRows = await loadCSV();
+  filters.dateStart = '2025-01-01';
+  filters.dateEnd   = '2025-12-31';
+
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('app').style.display = 'grid';
+
+  buildFilterBar();
+  applyAll();
+  wireTableCrossFilter();
+  wireLegend();
+})();
+</script>
+</body>
+</html>
